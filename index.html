@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <script src="./index.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">    <title>Nodeflow</title>
+</head>
+<body>
+    <nav>
+        <a href="./questions.html"> << Questions</a>
+        <span>SurveyCloud ☁️</span>
+    </nav>
+    <div class="container" id="container">
+        <div class="left-palette" id="leftPalette" aria-label="Node types palette">
+            <div class="palette-header">
+                <p>Nodes</p>
+                <div id="menu-toggle" class="panel-toggle" aria-label="Toggle palette">
+                    <<
+                </div>
+            </div>
+            <!--div class="node-type-card" data-type="QGroupNode" draggable="false">
+                <div class="card-title">QGroupNode</div>
+                <div class="card-desc">Question group</div>
+            </div>
+            <div class="node-type-card" data-type="BranchingNode" draggable="false">
+                <div class="card-title">BranchingNode</div>
+                <div class="card-desc">Branch / multiple outputs</div>
+            </div>
+            <div class="node-type-card" data-type="BalancingNode" draggable="false">
+                <div class="card-title">BalancingNode</div>
+                <div class="card-desc">Balanced split</div>
+            </div-->
+            <button id="exportSurvey" class="export-btn" type="button">Export JSON</button>
+        </div>
+    </div>
+        <div class="right-panel" id="rightPanel">
+            <div class="panel-header">
+                <div id="details-toggle" class="panel-toggle" aria-label="Toggle details">
+                    >>
+                </div>
+                <span>Node Details</span> 
+            </div>
+            <div id="rightPanelContent">Select a node to see details</div>
+        </div>
+        <script id="sampleSurvey" type="application/json">
+{
+    "id": "survey-1.3",
+    "title": "Example SurveyModel",
+    "root": "qg-1",
+    "nodes": [
+        {
+            "id": "qg-1",
+            "type": "QGroupNode",
+            "title": "Demographics",
+            "description": "In this section, basic demographic data is collected to assign you to the correct experimental condition. The data is not associated with your person and handled completely anonymized.",
+            "cta": "Just fill in these questions and click on the button labelled with next",
+            "level": 1,
+            "in": 0,
+            "out": 1,
+            "questions": [
+                { "id": "q1", "text": "What is your age?", "type": "numeric" },
+                { "id": "q2", "text": "What is your gender?", "type": "text" }
+            ]
+        },
+        {
+            "id": "qg-2",
+            "type": "QGroupNode",
+            "title": "Wellbeing",
+            "level": 2,
+            "in": 1,
+            "out": 1,
+            "questions": [
+                { "id": "q3", "text": "How would you rate your overall health?", "type": "numeric" },
+                { "id": "q4", "text": "Have you felt unhealthy in the last week?", "type": "text" },
+                { "id": "q5", "text": "Describe your mental well being on a scale from one to ten.", "type": "text" },
+                { "id": "q6", "text": "How many times were you physically active in the last week?", "type": "numeric" }
+            ]
+        },
+        {
+            "id": "branch-1",
+            "type": "BranchingNode",
+            "title": "Age Branch",
+            "level": 2,
+            "in": 1,
+            "out": 2,
+            "conditions": [
+                { "targetId": "q1", "expr": "q1 >= 18", "to": "bal-1" },
+                { "targetId": "q1", "expr": "q1 < 18", "to": "qg-2" }
+            ]
+        },
+        {
+            "id": "bal-1",
+            "type": "BalancingNode",
+            "title": "Balance Arms",
+            "level": 3,
+            "in": 1,
+            "out": 2,
+            "covariates": [
+                { "covariateId": "q1"},
+                { "covariateId": "q1"}
+            ]
+        },
+        {
+            "id": "qg-3",
+            "type": "QGroupNode",
+            "title": "FollowUp A",
+            "level": 4,
+            "in": 1,
+            "out": 1,
+            "questions": [
+                { "id": "q4", "text": "Follow-up question A", "type": "text" }
+            ]
+        },
+        {
+            "id": "qg-4",
+            "type": "QGroupNode",
+            "title": "FollowUp B",
+            "level": 4,
+            "in": 1,
+            "out": 0,
+            "questions": [
+                { "id": "q5", "text": "Follow-up question B", "type": "text" }
+            ]
+        }
+    ],
+    "connections": [
+        { "from": "root-1", "fromHandle": 0, "to": "qg-1", "toHandle": 0 },
+        { "from": "qg-1", "fromHandle": 0, "to": "branch-1", "toHandle": 0 },
+        { "from": "branch-1", "fromHandle": 0, "to": "bal-1", "toHandle": 0 },
+        { "from": "branch-1", "fromHandle": 1, "to": "qg-2", "toHandle": 0 },
+        { "from": "bal-1", "fromHandle": 0, "to": "qg-3", "toHandle": 0 },
+        { "from": "qg-2", "fromHandle": 1, "to": "qg-3", "toHandle": 0 },
+        { "from": "qg-3", "fromHandle": 1, "to": "qg-4", "toHandle": 0 },
+        { "from": "bal-1", "fromHandle": 1, "to": "qg-4", "toHandle": 0 },
+        { "from": "qg-4", "fromHandle": 1, "to": "qg-4", "toHandle": 0 }
+    ],
+    "meta": {
+        "contact":{
+            "mail": "survey@straciatella.org",
+            "phone": "+49182373822"
+        },
+        "stats":{
+            "covStats": [
+                { "nodeId": "bal-1", "to": "qg-3", "covQid": "q1", "statistic": 36.1, "n": 24 },
+                { "nodeId": "bal-1", "to": "qg-4", "covQid": "q1", "statistic": 27.6, "n": 23 }
+            ]
+        }
+    }
+}
+        </script>
+</body>
+</html>
